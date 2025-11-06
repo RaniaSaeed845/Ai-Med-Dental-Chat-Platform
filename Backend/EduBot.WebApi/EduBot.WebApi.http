@@ -1,0 +1,6 @@
+@EduBot.WebApi_HostAddress = http://localhost:5255
+
+GET {{EduBot.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

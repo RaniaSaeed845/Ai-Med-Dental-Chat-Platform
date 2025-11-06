@@ -1,0 +1,31 @@
+/* Custom styles for the dashboard component */
+/* Most styling is handled by Tailwind CSS classes in the template */
+
+/* Ensure the component takes full height */
+:host {
+  display: block;
+  height: 100vh;
+}
+
+/* Custom scrollbar for the table if needed */
+.table-container {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+/* Smooth transitions for interactive elements */
+.sidebar-item {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Focus styles for accessibility */
+input[type="checkbox"]:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+

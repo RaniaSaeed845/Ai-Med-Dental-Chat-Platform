@@ -1,0 +1,283 @@
+/* ========================================================================== */
+/* الأنماط الأساسية للتطبيق */
+/* ========================================================================== */
+
+/* تعريف الألوان المخصصة */
+:root {
+  --medical-blue: #0066cc;
+  --medical-dark: #003d7a;
+  --accent-green: #4ade80;
+}
+
+/* تحسين التعامل مع المربعات المتداخلة */
+.detection-box {
+  position: absolute;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border-width: 2px;
+  border-style: solid;
+  pointer-events: auto;
+}
+
+.detection-box:hover {
+  transform: scale(1.05);
+  border-width: 3px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  z-index: 9999 !important;
+}
+
+.detection-box.selected {
+  border-width: 4px;
+  box-shadow: 0 0 15px rgba(0, 102, 204, 0.5);
+  animation: pulse-selected 2s infinite;
+}
+
+@keyframes pulse-selected {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(0, 102, 204, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(0, 102, 204, 0.8);
+  }
+}
+
+/* Label الذي يظهر عند الهوفر */
+.detection-label {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: all 0.2s ease-in-out;
+  pointer-events: none;
+  z-index: 600;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detection-box:hover .detection-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.detection-label::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  border: 4px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+}
+
+/* أنماط مربعات الأسنان */
+.tooth-box {
+  position: absolute;
+  border: 2px solid #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  pointer-events: auto;
+}
+
+.tooth-box:hover {
+  transform: scale(1.05);
+  border-width: 3px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  z-index: 9999 !important;
+}
+
+.tooth-label {
+  position: absolute;
+  top: -25px;
+  left: 0;
+  background: rgba(74, 222, 128, 0.9);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: all 0.2s ease-in-out;
+  pointer-events: none;
+  z-index: 600;
+}
+
+.tooth-box:hover .tooth-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tooth-label::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  border: 4px solid transparent;
+  border-top-color: rgba(74, 222, 128, 0.9);
+}
+
+/* تحسين الاستجابة على الشاشات الصغيرة */
+@media (max-width: 768px) {
+  .detection-box {
+    min-width: 20px;
+    min-height: 20px;
+  }
+
+  .detection-box:hover {
+    transform: scale(1.1);
+  }
+
+  .detection-label {
+    font-size: 10px;
+    max-width: 150px;
+  }
+
+  .tooth-box {
+    min-width: 20px;
+    min-height: 20px;
+  }
+
+  .tooth-box:hover {
+    transform: scale(1.1);
+  }
+
+  .tooth-label {
+    font-size: 9px;
+    max-width: 120px;
+  }
+}
+
+/* تحسين التباين للمربعات الصغيرة */
+.detection-box[data-size="small"] {
+  border-width: 3px;
+  min-width: 15px;
+  min-height: 15px;
+}
+
+.detection-box[data-size="small"]:hover {
+  border-width: 4px;
+  transform: scale(1.2);
+}
+
+/* تحسين للمربعات منخفضة الثقة */
+.detection-box.low-confidence {
+  border-style: solid;
+  opacity: 0.8;
+  border-width: 1px;
+}
+
+.detection-box.low-confidence:hover {
+  opacity: 1;
+  border-width: 2px;
+}
+
+/* تحسين الانتقالات */
+.detection-container {
+  position: relative;
+  overflow: visible;
+}
+
+/* ضمان ظهور جميع المربعات */
+.detection-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.detection-overlay > * {
+  pointer-events: auto;
+}
+
+/* أنماط المودال - تم إصلاح z-index */
+.modal-backdrop {
+  z-index: 99998 !important;
+}
+
+.modal-diagnosis {
+  position: relative;
+  z-index: 99999 !important;
+}
+
+/* أنماط الألوان المخصصة */
+.bg-medical-blue {
+  background-color: #0066cc;
+}
+
+.bg-medical-dark {
+  background-color: #003d7a;
+}
+
+.text-medical-blue {
+  color: #0066cc;
+}
+
+.bg-accent-green {
+  background-color: #4ade80;
+}
+
+/* أنيميشن الانزلاق للأعلى */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out;
+}
+
+/* تحسين شريط التمرير المخصص */
+.slider-custom::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--medical-blue);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.slider-custom::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.slider-custom::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: var(--medical-blue);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* تحسين الألوان للمربعات المختلفة */
+.detection-box.high-confidence {
+  box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+}
+
+.detection-box.medium-confidence {
+  box-shadow: 0 0 5px rgba(255, 255, 0, 0.3);
+}
+
+.detection-box.low-confidence {
+  box-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+}

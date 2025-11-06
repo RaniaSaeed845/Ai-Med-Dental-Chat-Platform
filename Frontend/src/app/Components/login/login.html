@@ -1,0 +1,110 @@
+<!-- Full Page Container -->
+<div class="h-screen bg-white flex flex-col">
+
+   <!-- Logo at the top left -->
+  <div class="p-6">
+    <img src="images/logo.png" alt="Ai-Med Logo" class="h-24 w-auto" />
+  </div>
+
+  <!-- Centered Login Form -->
+  <div class="flex-1 flex items-center justify-center px-4">
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onLogin()"
+      class="bg-white text-black p-8 rounded-2xl shadow-xl w-full max-w-md space-y-6 animate-fade-in"
+    >
+      <h2 class="text-3xl font-extrabold text-center">Welcome Back</h2>
+      <p class="text-sm text-gray-600 text-center mt-1">
+       Discover a better way of spendings with Ai-Med.
+      </p>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block mb-1 text-sm font-medium">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          class="w-full px-4 py-2 rounded-md bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb] text-sm placeholder:text-xs"
+          [class.border-red-500]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+        />
+        <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="text-red-500 text-xs mt-1">
+          <span *ngIf="loginForm.get('email')?.errors?.['required']">Email is required</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['email']">Please enter a valid email address</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="relative">
+        <label for="password" class="block mb-1 text-sm font-medium">Password</label>
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          id="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          class="w-full px-4 py-2 pr-10 rounded-md bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb] text-sm placeholder:text-xs"
+          [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        />
+        <button
+          type="button"
+          (click)="showPassword = !showPassword"
+          class="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+        >
+          <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+               viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+               viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.045 10.045 0 012.344-3.944M6.4 6.4A10.053 10.053 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.05 10.05 0 01-4.293 5.182M3 3l18 18" />
+          </svg>
+        </button>
+        
+        <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="text-red-500 text-xs mt-1">
+          <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</span>
+        </div>
+      </div>
+
+      <!-- Remember Me and Forgot Password -->
+      <div class="flex justify-between items-center text-sm text-gray-600">
+        <label class="flex items-center space-x-2">
+          <input type="checkbox" class="form-checkbox rounded border-gray-300" />
+          <span>Remember me</span>
+        </label>
+        <a routerLink="/forgot-password" class="text-[#2563eb] hover:underline">Forgot your password?</a>
+      </div>
+
+      <!-- Submit Button -->
+      <div>
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="bg-[#2563eb] hover:bg-[#1e40af] transition-all text-white py-2 px-6 rounded-md font-semibold w-full flex items-center justify-center gap-2"
+        >
+          <span >Log in</span>
+          <!-- <svg *ngIf="loading" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg> -->
+        </button>
+      </div>
+
+      <!-- Server Error Message (only for server-side errors like invalid credentials) -->
+      <div *ngIf="errorMessage" class="text-red-500 text-xs text-center">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Bottom link to Sign Up -->
+      <div class="text-center text-sm text-gray-600">
+        Not a member yet?
+        <a routerLink="/signup" class="text-[#2563eb] font-medium hover:underline">Create an account</a>
+      </div>
+    </form>
+  </div>
+</div>
+

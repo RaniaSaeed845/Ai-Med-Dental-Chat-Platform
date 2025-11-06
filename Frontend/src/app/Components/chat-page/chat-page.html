@@ -1,0 +1,153 @@
+
+<div class="flex h-screen bg-gray-50">
+  
+   <div *ngIf="showSidebar" 
+       class="bg-white shadow-lg fixed top-0 left-0 h-full w-64 z-40 md:static md:h-auto md:shadow-none md:bg-gray-50 transition-transform duration-300 flex flex-col">
+    
+   
+    <div class="flex items-center justify-between p-2 px-3  border-gray-200 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <!-- <i class="fas fa-brain text-blue-600"></i>
+        <span class="text-blue-600 font-semibold tracking-wide text-sm">Ai-Med</span> -->
+
+         <img src="images/logo.png" alt="Ai-Med Logo" class="h-24 w-auto">
+      </div>
+      <button (click)="toggleSidebar()" class="text-gray-600 hover:text-blue-600 text-lg">
+        <i class="fas fa-columns"></i>
+      </button>
+    </div>
+
+    
+    <div class="p-4 space-y-3 text-sm flex-shrink-0">
+      <div *ngIf="studentProfile" class="bg-white shadow p-2 rounded flex items-center gap-2">
+        <i class="fas fa-user text-blue-600"></i>
+        <span><strong>Name:</strong> {{ studentProfile.fullName }}</span>
+      </div>
+      <div *ngIf="studentProfile" class="bg-white shadow p-2 rounded flex items-center gap-2">
+        <i class="fas fa-calendar-alt text-blue-600"></i>
+        <span><strong>Year:</strong> {{ studentProfile.academicYearName }}</span>
+      </div>
+      <div *ngIf="studentProfile" class="bg-white shadow p-2 rounded flex items-center gap-2">
+        <i class="fas fa-clock text-blue-600"></i>
+        <span><strong>Term:</strong> {{ studentProfile.semesterName }}</span>
+      </div>
+      <div *ngIf="studentProfile" class="bg-white shadow p-2 rounded flex items-center gap-2">
+        <i class="fas fa-book text-blue-600"></i>
+        <span><strong>Subject:</strong> {{ studentProfile.selectedCourseName }}</span>
+      </div>
+    </div>
+
+    <div class="text-xs text-gray-500 uppercase tracking-wide px-4 pt-2 pb-1 flex-shrink-0">
+      Chats
+    </div>
+
+   
+    <div class="flex-1 overflow-y-auto px-2 pt-2 custom-scroll">
+      <div *ngFor="let session of sessions" (click)="loadSession(session.id)" class="group flex items-center justify-between p-2 rounded hover:bg-blue-50 cursor-pointer">
+        <div class="flex items-center gap-2 flex-1 text-left overflow-hidden">
+          <i class="fas fa-comment text-blue-600"></i>
+          <div class="flex flex-col flex-1 overflow-hidden">
+            <span class="truncate font-semibold text-sm">{{ session.title || 'New Chat' }}</span>
+            <span class="text-xs text-gray-500">{{ session.createdAt | date:'short' }}</span>
+          </div>
+        </div>
+        <button (click)="deleteSession(session.id, $event)" class="text-red-500 hover:text-red-600 opacity-0 group-hover:opacity-100 ml-2 flex-shrink-0" title="Delete">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-2 border-t border-gray-200 flex-shrink-0">
+        <button (click)="startNewChat()" class="w-full flex items-center justify-center gap-2 text-blue-600 hover:bg-blue-100 p-2 rounded font-semibold">
+          <i class="fas fa-pen"></i>
+          <span>New Chat</span>
+        </button>
+    </div>
+  </div>
+
+  <div class="flex-1 flex flex-col">
+  <div class="flex justify-between items-center p-3 bg-white shadow-sm md:shadow-none">
+  <div *ngIf="!showSidebar">
+    <button (click)="toggleSidebar()" 
+          class="transition" 
+          title="Open sidebar">
+    <img src="images/logo.png" alt="Ai-Med Logo" class="h-24 w-auto">
+    </button>
+  </div>
+
+      <div class="hidden md:block flex-grow"></div>
+      <div class="relative">
+        <button  (click)="toggleProfileMenu($event)" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-xl font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          <span *ngIf="studentProfile">{{ studentProfile.fullName.charAt(0).toUpperCase() }}</span>
+        </button>
+
+      <div *ngIf="isProfileMenuOpen"
+           class="origin-top-right absolute right-0 mt-2 w-60 rounded-lg shadow-xl bg-white z-20">
+      <div class="flex flex-col items-center p-4">
+    
+      <div class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center text-2xl font-semibold mb-3">
+          <span *ngIf="studentProfile">{{ studentProfile.fullName.charAt(0).toUpperCase() }}</span>
+      </div>
+   
+      <p *ngIf="studentProfile" class="font-semibold text-gray-800 text-sm">{{ studentProfile.fullName }}</p>
+      <p *ngIf="studentProfile" class="text-xs text-gray-500">{{ studentProfile.email }}</p>
+     </div>
+     <div class="p-2 border-t border-gray-100">
+   
+      <button (click)="changeCourse()"
+            class="w-full text-center text-gray-600 font-semibold px-4 py-2 text-sm rounded-md border border-gray-300 bg-white hover:bg-gray-50 mb-2">
+            Change Course
+      </button>
+   
+      <button (click)="logout()"
+            class="w-full text-center text-gray-600 font-semibold px-4 py-2 text-sm rounded-md border border-gray-300 bg-white hover:bg-gray-100">
+            Logout
+      </button>
+    </div>
+  </div>
+  </div>
+  </div>
+
+    <div class="flex-1 flex flex-col items-center bg-white overflow-hidden">
+      
+      <div class="scroll-area w-full max-w-3xl flex-1 overflow-y-auto pt-2 pb-4 px-4">
+        <div *ngFor="let msg of currentMessages" class="flex mb-3" [ngClass]="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
+          <div class="relative group">
+            <div [ngClass]="[msg.sender === 'user' ? 'bg-blue-100 text-right' : 'bg-gray-100 pt-6 relative']" [attr.dir]="isArabic(msg.content) ? 'rtl' : 'ltr'" class="p-3 rounded-xl max-w-[85vw] md:max-w-md text-sm whitespace-pre-wrap">
+              <button *ngIf="msg.sender === 'ai'" (click)="copyToClipboard(msg)" class="absolute top-1 right-2 text-sm flex items-center gap-1 transition-all" [ngClass]="msg.copied ? 'text-blue-600' : 'text-gray-400 hover:text-blue-600'" title="Copy message">
+                <i *ngIf="!msg.copied" class="fas fa-copy text-xs"></i>
+                <span *ngIf="msg.copied">Copied</span>
+                <i *ngIf="msg.copied" class="fas fa-check text-xs"></i>
+              </button>
+              <pre class="whitespace-pre-wrap break-words text-sm m-0" [innerHTML]="msg.content"></pre>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="loading" class="text-gray-500 italic text-sm text-center">AI is typing...</div>
+      </div>
+      
+      <button *ngIf="showScrollButton" (click)="scrollToBottom()" class="fixed bottom-28 left-1/2 transform -translate-x-1/2 z-20 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 px-3 py-2 rounded-full shadow-md transition-all" title="Scroll to bottom">
+        <i class="fas fa-arrow-down"></i>
+      </button>
+      
+      <div class="w-full max-w-3xl px-4 pb-4 bg-white">
+        <div class="bg-white rounded-2xl px-3 pt-2 pb-1 shadow-sm flex flex-col ">
+          <textarea [(ngModel)]="questionText" (keyup.enter)="sendMessage()" rows="1" (input)="adjustTextarea($event)" placeholder="Send a message..." class="w-full resize-none bg-transparent outline-none text-sm px-2"></textarea>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button (click)="startOrStopListening()" title="Voice" [ngClass]="isRecording ? 'text-red-500' : 'text-gray-400'">
+              <i class="fas fa-microphone text-lg"></i>
+            </button>
+            <button (click)="sendMessage()" title="Send" class="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full">
+              <i class="fas fa-arrow-up text-sm"></i>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="isRecording" class="text-red-600 text-xs text-center pt-1">
+          🎙️ Listening...
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+

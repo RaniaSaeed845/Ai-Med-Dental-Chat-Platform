@@ -1,0 +1,216 @@
+<!-- Full Page Container -->
+<div class="min-h-screen bg-white flex flex-col">
+
+  <!-- Logo at the top left -->
+  <div class="p-6">
+    <img src="images/logo.png" alt="Ai-Med Logo" class="h-24 w-auto" />
+  </div>
+
+  <!-- Centered Doctor Registration Form -->
+  <div class="flex-1 flex items-center justify-center px-4">
+
+    <form
+      [formGroup]="doctorForm"
+      (ngSubmit)="onSubmit()"
+      class="bg-white text-black p-8 rounded-2xl shadow-xl w-full max-w-lg space-y-6 animate-fade-in"
+    >
+      <h2 class="text-3xl font-extrabold text-center">Create Doctor Account</h2>
+      <p class="text-sm text-gray-600 text-center mt-1">
+        Join our medical education platform as a healthcare professional.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+        <!-- Full Name Field -->
+        <div>
+          <label for="fullName" class="block mb-1 text-sm font-medium">Full Name</label>
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            placeholder="Full Name"
+            class="w-full text-sm py-1.5 px-3 rounded-md text-sm placeholder:text-xs bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"
+            [class.border-red-500]="doctorForm.get('fullName')?.invalid && doctorForm.get('fullName')?.touched"
+          />
+          <div *ngIf="doctorForm.get('fullName')?.invalid && doctorForm.get('fullName')?.touched" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('fullName')?.errors?.['required']">Full name is required</span>
+          </div>
+        </div>
+
+        <!-- Phone Field -->
+        <div>
+          <label for="phoneNumber" class="block mb-1 text-sm font-medium">Phone Number</label>
+          <input
+            id="phoneNumber"
+            type="tel"
+            formControlName="phoneNumber"
+            placeholder="Phone Number"
+            class="w-full text-sm py-1.5 px-3 rounded-md text-sm placeholder:text-xs bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"
+            [class.border-red-500]="doctorForm.get('phoneNumber')?.invalid && doctorForm.get('phoneNumber')?.touched"
+          />
+          <div *ngIf="doctorForm.get('phoneNumber')?.invalid && doctorForm.get('phoneNumber')?.touched" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('phoneNumber')?.errors?.['required']">Phone number is required</span>
+          </div>
+        </div>
+
+        <!-- Email Field -->
+        <div>
+          <label for="email" class="block mb-1 text-sm font-medium">Professional Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="doctor@hospital.com"
+            class="w-full text-sm py-1.5 px-3 rounded-md text-sm placeholder:text-xs bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"
+            [class.border-red-500]="doctorForm.get('email')?.invalid && doctorForm.get('email')?.touched"
+          />
+          <div *ngIf="doctorForm.get('email')?.invalid && doctorForm.get('email')?.touched" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('email')?.errors?.['required']">Email is required</span>
+            <span *ngIf="doctorForm.get('email')?.errors?.['email']">Please enter a valid email address</span>
+            <span *ngIf="doctorForm.get('email')?.errors?.['emailAlreadyRegistered']">This email is already registered</span>
+          </div>
+        </div>
+
+        <!-- Faculty Dropdown -->
+        <div class="relative">
+          <label class="block mb-1 text-sm font-medium">Faculty</label>
+
+          <div
+            class="bg-white border border-gray-300 rounded-md py-1.5 px-3 text-sm cursor-pointer flex items-center justify-between"
+            [class.border-red-500]="doctorForm.get('facultyId')?.invalid && doctorForm.get('facultyId')?.touched"
+            (click)="isFacultyOpen = !isFacultyOpen"
+          >
+            <span>{{ selectedFaculty?.label || 'Select Faculty' }}</span>
+            <svg
+              class="w-4 h-4 transition-transform duration-200"
+              [ngClass]="{ 'rotate-180': isFacultyOpen }"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+
+          <ul
+            *ngIf="isFacultyOpen"
+            class="absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-1 shadow-lg max-h-48 overflow-y-auto"
+          >
+            <li
+              *ngFor="let option of facultyOptions"
+              class="p-2 hover:bg-gray-100 cursor-pointer"
+              (click)="selectFaculty(option)"
+            >
+              {{ option.label }}
+            </li>
+          </ul>
+          
+          <div *ngIf="doctorForm.get('facultyId')?.invalid && doctorForm.get('facultyId')?.touched" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('facultyId')?.errors?.['required']">Faculty selection is required</span>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="relative">
+          <label for="password" class="block mb-1 text-sm font-medium">Password</label>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Password"
+            class="w-full px-4 py-2 pr-10 rounded-md bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb] text-sm placeholder:text-xs"
+            [class.border-red-500]="doctorForm.get('password')?.invalid && doctorForm.get('password')?.touched"
+          />
+          <!-- Clickable eye icon -->
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+            class="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+          >
+            <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.045 10.045 0 012.344-3.944M6.4 6.4A10.053 10.053 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.05 10.05 0 01-4.293 5.182M3 3l18 18" />
+            </svg>
+          </button>
+          
+          <div *ngIf="doctorForm.get('password')?.invalid && doctorForm.get('password')?.touched" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('password')?.errors?.['required']">Password is required</span>
+            <span *ngIf="doctorForm.get('password')?.errors?.['minlength']">Password must be at least 6 characters long</span>
+            <span *ngIf="doctorForm.get('password')?.errors?.['hasUpperCase']">, at least one uppercase character ('A'-'Z')</span>
+            <span *ngIf="doctorForm.get('password')?.errors?.['hasNonAlphanumeric']"> , at least one non-alphanumeric character</span>
+          </div>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="relative">
+          <label for="confirmPassword" class="block mb-1 text-sm font-medium">Confirm Password</label>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="Confirm Password"
+            class="w-full px-4 py-2 pr-10 rounded-md bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563eb] text-sm placeholder:text-xs"
+            [class.border-red-500]="(doctorForm.get('confirmPassword')?.invalid && doctorForm.get('confirmPassword')?.touched) || (doctorForm.get('confirmPassword')?.value && doctorForm.get('password')?.value && doctorForm.get('confirmPassword')?.value !== doctorForm.get('password')?.value)"
+          />
+          <!-- Clickable eye icon -->
+          <button
+            type="button"
+            (click)="showConfirmPassword = !showConfirmPassword"
+            class="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+          >
+            <svg *ngIf="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <svg *ngIf="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.045 10.045 0 012.344-3.944M6.4 6.4A10.053 10.053 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.05 10.05 0 01-4.293 5.182M3 3l18 18" />
+            </svg>
+          </button>
+          
+          <div *ngIf="(doctorForm.get('confirmPassword')?.invalid && doctorForm.get('confirmPassword')?.touched) || (doctorForm.get('confirmPassword')?.value && doctorForm.get('password')?.value && doctorForm.get('confirmPassword')?.value !== doctorForm.get('password')?.value)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="doctorForm.get('confirmPassword')?.errors?.['required']">Confirm password is required</span>
+            <span *ngIf="doctorForm.get('confirmPassword')?.value && doctorForm.get('password')?.value && doctorForm.get('confirmPassword')?.value !== doctorForm.get('password')?.value">Passwords do not match</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Error Message Display -->
+      <div *ngIf="errorMessage" class="text-red-500 text-sm text-center bg-red-50 p-3 rounded-md">
+        {{ errorMessage }}
+      </div>
+
+      <div class="flex justify-center mt-6">
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="bg-[#2563eb] hover:bg-[#1e40af] transition-all text-white py-2 px-6 rounded-md font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+        >
+          <span *ngIf="!loading">Register as Doctor</span>
+          <span *ngIf="loading">Registering...</span>
+          <svg *ngIf="loading" class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="text-center text-sm text-gray-600">
+        Already have an account?
+        <a routerLink="/login" class="text-[#2563eb] font-medium hover:underline">Sign in</a>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+

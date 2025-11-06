@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-ray Analysis Interface</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'medical-blue': '#0066cc',
+            'medical-dark': '#003d7a',
+            'accent-orange': '#ff6b35',
+            'accent-green': '#4ade80',
+            'surface-dark': '#1e293b',
+            'surface-light': '#f8fafc'
+          },
+          animation: {
+            'pulse-glow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.3s ease-out'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="text-center mb-8 animate-fade-in">
+      <h1 class="text-4xl font-bold text-slate-800 mb-2">Dental X-Ray Analysis</h1>
+      <p class="text-slate-600">AI-powered dental imaging detection and analysis</p>
+    </div>
+
+    <!-- Patient Data and Upload Section -->
+    <div class="max-w-2xl mx-auto mb-8 animate-slide-up">
+      <div class="bg-white rounded-2xl shadow-xl p-8 border border-slate-200">
+        <h2 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center gap-3">
+          <svg class="w-7 h-7 text-medical-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+          </svg>
+          Upload Dental X-ray and Patient Data
+        </h2>
+
+        <!-- Patient Data Form -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="form-group">
+            <label for="symptoms" class="text-sm font-medium text-slate-700">Symptoms</label>
+            <input type="text" id="symptoms" [(ngModel)]="symptoms" placeholder="e.g., Sensitivity to cold"
+              class="w-full p-2 border border-slate-300 rounded-lg focus:border-medical-blue focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+          </div>
+          <div class="form-group">
+            <label for="medicalHistory" class="text-sm font-medium text-slate-700">Medical History</label>
+            <input type="text" id="medicalHistory" [(ngModel)]="medicalHistory" placeholder="e.g., Diabetes"
+              class="w-full p-2 border border-slate-300 rounded-lg focus:border-medical-blue focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+          </div>
+          <div class="form-group">
+            <label for="patientAge" class="text-sm font-medium text-slate-700">Patient Age</label>
+            <input type="number" id="patientAge" [(ngModel)]="patientAge" placeholder="e.g., 30"
+              class="w-full p-2 border border-slate-300 rounded-lg focus:border-medical-blue focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+          </div>
+          <div class="form-group">
+            <label for="oralHygieneStatus" class="text-sm font-medium text-slate-700">Oral Hygiene Status</label>
+            <input type="text" id="oralHygieneStatus" [(ngModel)]="oralHygieneStatus" placeholder="e.g., Good"
+              class="w-full p-2 border border-slate-300 rounded-lg focus:border-medical-blue focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+          </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="relative">
+          <div id="drop-zone" (click)="openFilePicker()"
+            class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center transition-all duration-300 hover:border-medical-blue hover:bg-blue-50/50 cursor-pointer group">
+            <div class="space-y-4">
+              <div
+                class="mx-auto w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                <svg class="w-8 h-8 text-slate-400 group-hover:text-medical-blue transition-colors" fill="none"
+                  stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                  </path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-lg font-medium text-slate-700 mb-2">Drop your X-ray image here</p>
+                <p class="text-sm text-slate-500 mb-4">or click to browse files</p>
+                <div class="flex justify-center">
+                  <span
+                    class="inline-flex items-center px-4 py-2 bg-medical-blue text-white rounded-lg hover:bg-medical-dark transition-colors font-medium">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Select Image
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Supported formats: JPG, PNG, DICOM • Max size: 10MB</p>
+            </div>
+          </div>
+          <input type="file" #fileInput id="file-input" accept="image/*,.dcm,.dicom"
+            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" (change)="onFileSelected($event)" />
+        </div>
+
+        <!-- Analyze Button -->
+        <div class="mt-6 flex justify-center">
+          <button (click)="startAnalysis()"
+            class="px-6 py-3 bg-medical-blue text-white rounded-lg hover:bg-medical-dark transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            [disabled]="!lastUploadedFile">
+            Analyze X-ray
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- XrayResult Component -->
+    <app-xray-result [imageFile]="lastUploadedFile" [symptoms]="symptoms" [medicalHistory]="medicalHistory"
+      [patientAge]="patientAge" [oralHygieneStatus]="oralHygieneStatus"></app-xray-result>
+  </div>
+</body>
+
+</html>

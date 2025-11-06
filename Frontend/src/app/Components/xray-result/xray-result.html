@@ -1,0 +1,204 @@
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Loading State for Predictions -->
+        <div *ngIf="loadingPredictions" class="text-center p-10 bg-white rounded-2xl shadow-lg border border-slate-200">
+            <div class="flex justify-center items-center mb-4">
+                <svg class="animate-spin h-10 w-10 text-medical-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+            <p class="text-xl font-semibold text-slate-700 animate-pulse">Analyzing X-ray image...</p>
+            <p class="text-md text-slate-500 mt-2">This may take a few moments.</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error" class="p-6 bg-red-50 border-l-4 border-red-500 rounded-r-lg shadow-md">
+            <h4 class="font-bold text-red-800 text-lg">An Error Occurred</h4>
+            <p class="text-red-700 mt-2">{{ error }}</p>
+        </div>
+
+        <!-- Content When Analysis is Complete -->
+        <div *ngIf="!loadingPredictions && !error && imageUrl && (predictions?.length || toothDetections?.length)" class="space-y-8" (click)="deselectPrediction()">
+            <!-- Confidence Slider -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 animate-slide-up border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold text-slate-800 flex items-center gap-2">
+                        <div class="w-2 h-2 bg-accent-green rounded-full animate-pulse"></div>
+                        Detection Controls
+                    </h2>
+                    <div class="flex items-center gap-2 text-sm text-slate-500">
+                        <span>Active Detections:</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
+                            {{ sortedFilteredPredictions.length }} Problems, {{ scaledToothDetections.length }} Teeth
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <label for="confidence-slider" class="text-sm font-medium text-slate-700 whitespace-nowrap">
+                            Confidence Threshold:
+                        </label>
+                        <span class="text-lg font-bold text-medical-blue bg-blue-50 px-3 py-1 rounded-lg">
+                            {{ minConfidence * 100 | number:'1.0-0' }}%
+                        </span>
+                    </div>
+                    <div class="flex-1 px-4">
+                        <input type="range" id="confidence-slider" min="0.03" max="0.95" step="0.01"
+                            [(ngModel)]="minConfidence" (ngModelChange)="reanalyzeWithNewConfidence()"
+                            class="w-full h-3 bg-gradient-to-r from-red-200 via-yellow-200 to-green-200 rounded-lg appearance-none cursor-pointer slider-custom" />
+                        <div class="flex justify-between text-xs text-slate-500 mt-1">
+                            <span>0%</span><span>Low</span><span>Medium</span><span>High</span><span>100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results: Original and Analyzed Images Side by Side -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden animate-slide-up border border-slate-200">
+                <div class="bg-gradient-to-r from-medical-blue to-medical-dark p-4">
+                    <h2 class="text-xl font-semibold text-white">Analysis and Comparison</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                    <!-- Original Image (Left) -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-700 mb-3 text-center">Original Image</h3>
+                        <div class="border-2 border-slate-200 rounded-lg overflow-hidden shadow-md">
+                            <img [src]="imageUrl" alt="Original X-ray Image" class="block w-full h-auto">
+                        </div>
+                    </div>
+                    <!-- Analyzed Image (Right) -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-700 mb-3 text-center">Analysis Results</h3>
+                        <div class="relative inline-block border-2 border-slate-200 rounded-lg overflow-hidden shadow-md w-full">
+                            <img #analyzedImage [src]="imageUrl" alt="Analyzed X-ray Image" class="block w-full h-auto">
+                            <div class="detection-overlay absolute inset-0">
+                                <!-- Prediction Boxes (Problems) -->
+                                <div *ngFor="let pred of sortedFilteredPredictions; trackBy: getPredictionTrackBy"
+                                    [ngStyle]="{'left.px': pred.scaledX, 'top.px': pred.scaledY, 'width.px': pred.scaledWidth, 'height.px': pred.scaledHeight, 'z-index': getZIndex(pred)}"
+                                    class="detection-box"
+                                    [ngClass]="[getBoxClass(pred.class, isSelected(pred)), getBoxSize(pred), pred.lowConfidence ? 'low-confidence' : '']"
+                                    (mouseenter)="highlightPrediction(pred)" (mouseleave)="unhighlightPrediction()"
+                                    (click)="selectPrediction(pred, $event)">
+                                    <span class="detection-label" [ngClass]="getLabelClass(pred.class)">
+                                        {{ pred.class }} ({{ (pred.confidence * 100).toFixed(1) }}%)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treatment Plan -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 animate-slide-up border border-slate-200">
+                <h2 class="text-2xl font-semibold text-slate-800 mb-4 border-b pb-3">Treatment Plan</h2>
+                <div *ngIf="loadingTreatmentPlan" class="text-center p-6 bg-gray-50 rounded-lg">
+                    <div class="flex justify-center items-center mb-4">
+                        <svg class="animate-spin h-8 w-8 text-medical-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-md font-semibold text-slate-700">Loading Treatment Plan...</p>
+                </div>
+                <div *ngIf="!loadingTreatmentPlan && treatmentDisclaimer" class="text-sm text-slate-600 mb-4 italic">
+                    {{ treatmentDisclaimer }}
+                </div>
+                <div *ngIf="!loadingTreatmentPlan && treatmentPlan?.length; else noTreatmentPlan">
+                    <div *ngFor="let plan of treatmentPlanSorted; let i = index"
+                        class="mb-6 p-4 rounded-xl border-l-4 relative"
+                        [ngClass]="{
+                            'bg-red-50 border-red-500': plan.Priority === 'high',
+                            'bg-yellow-50 border-yellow-500': plan.Priority === 'medium',
+                            'bg-green-50 border-green-500': plan.Priority === 'low'
+                        }">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-medium text-slate-800">{{ i + 1 }}. {{ plan.AreaDescription || 'General Condition' }}</h3>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                [ngClass]="{
+                                    'bg-red-100 text-red-800': plan.Priority === 'high',
+                                    'bg-yellow-100 text-yellow-800': plan.Priority === 'medium',
+                                    'bg-green-100 text-green-800': plan.Priority === 'low'
+                                }">
+                                {{ plan.Priority.toUpperCase() }} PRIORITY
+                            </span>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <h5 class="font-semibold text-slate-700 mb-2">Clinical Assessment:</h5>
+                                    <p class="text-slate-600 leading-relaxed">{{ plan.Explanation || 'Not specified' }}</p>
+                                </div>
+                                <div>
+                                    <h5 class="font-semibold text-slate-700 mb-2">Detected Findings:</h5>
+                                    <ul class="flex flex-col gap-2">
+                                        <li *ngFor="let finding of plan.Findings"
+                                            class="flex items-center justify-between bg-blue-50 px-3 py-2 rounded-lg border border-blue-200">
+                                            <span class="font-medium text-slate-700">{{ finding.class }}</span>
+                                            <span class="text-sm font-semibold text-medical-blue">
+                                                {{ finding.confidence | percent:'1.0-1' }}
+                                            </span>
+                                        </li>
+                                        <li *ngIf="!plan.Findings?.length" class="text-slate-600">No findings detected.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-700 mb-2">Treatment Suggestions:</h5>
+                                <ul class="space-y-2">
+                                    <li *ngFor="let option of plan.TreatmentOptions" class="flex items-start gap-3">
+                                        <svg class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="text-slate-800">{{ option.treatment }} - Pros: {{ option.pros }} (Cons: {{ option.cons }})</span>
+                                    </li>
+                                    <li *ngIf="!plan.TreatmentOptions?.length" class="text-slate-600">No treatment options available.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-600"><strong>Follow-up:</strong> {{ plan.FollowUp || 'Not specified' }}</p>
+                    </div>
+                </div>
+                <ng-template #noTreatmentPlan>
+                    <p class="text-slate-600">No treatment plan available.</p>
+                </ng-template>
+            </div>
+
+<!-- Tooth Modal -->
+<div *ngIf="showToothModal && selectedToothInfo" 
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center modal-backdrop animate-slide-up">
+    <div class="bg-white rounded-2xl p-6 max-w-lg w-full mx-4 modal-diagnosis">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">Tooth Details</h2>
+        <div class="space-y-3">
+            <p><strong>Tooth Number:</strong> {{ selectedToothInfo.toothId }}</p>
+            <p><strong>Tooth Name:</strong> {{ selectedToothInfo.toothName }}</p>
+            <p><strong>Diagnosis:</strong> {{ selectedToothInfo.diagnosis }}</p>
+            <p><strong>Confidence:</strong> {{ (selectedToothInfo.confidence * 100).toFixed(1) }}%</p>
+            <p><strong>Area:</strong> {{ selectedToothInfo.area }} px²</p>
+            <p><strong>Position:</strong> {{ selectedToothInfo.position }}</p>
+            <p><strong>Severity:</strong> {{ selectedToothInfo.severity }}</p>
+            <p><strong>Explanation:</strong> {{ selectedToothInfo.explanation }}</p>
+            <div><strong>Treatment Options:</strong>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li *ngFor="let option of selectedToothInfo.treatmentOptions">
+                        <span class="font-medium">{{ option.treatment }}</span>
+                        <div class="text-sm text-slate-600">
+                            <p><strong>Pros:</strong> {{ option.pros }}</p>
+                            <p><strong>Cons:</strong> {{ option.cons }}</p>
+                        </div>
+                    </li>
+                    <li *ngIf="!selectedToothInfo.treatmentOptions?.length" class="text-slate-600">No treatment options available.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-6 flex justify-end">
+            <button (click)="closeToothModal()" class="px-4 py-2 bg-medical-blue text-white rounded-lg hover:bg-medical-dark transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>

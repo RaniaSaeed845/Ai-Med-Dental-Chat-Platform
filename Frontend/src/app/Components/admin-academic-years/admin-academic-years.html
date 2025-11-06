@@ -1,0 +1,45 @@
+<div class="p-6">
+  <h1 class="text-2xl font-bold mb-4">Academic Years</h1>
+
+  <!-- Add Form -->
+  <div class="flex gap-2 mb-6">
+    <input type="text" [(ngModel)]="newYear.name" placeholder="New Academic Year Name"
+      class="border rounded p-2 w-64" />
+    <button (click)="addYear()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      Add
+    </button>
+  </div>
+
+  <!-- Table -->
+  <table class="min-w-full bg-white border border-gray-200">
+    <thead class="bg-gray-100 border-b">
+      <tr>
+        <th class="p-2 text-left">ID</th>
+        <th class="p-2 text-left">Name</th>
+        <th class="p-2 text-left">Faculty</th>
+        <th class="p-2 text-left">Created At</th>
+        <th class="p-2 text-left">Semesters</th>
+        <th class="p-2 text-left">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let year of academicYears" class="border-b">
+        <td class="p-2">{{ year.id }}</td>
+        <td class="p-2">
+          <div *ngIf="editingId !== year.id">{{ year.name }}</div>
+          <div *ngIf="editingId === year.id">
+            <input type="text" [(ngModel)]="editYear.name" class="border rounded p-1" />
+          </div>
+        </td>
+        <td class="p-2">{{ year.facultyName }}</td>
+        <td class="p-2">{{ year.createdAt | date }}</td>
+        <td class="p-2">{{ year.semestersCount }}</td>
+        <td class="p-2 flex gap-2">
+          <button *ngIf="editingId !== year.id" (click)="startEdit(year)" class="text-blue-600 hover:underline">Edit</button>
+          <button *ngIf="editingId === year.id" (click)="saveEdit(year.id)" class="text-green-600 hover:underline">Save</button>
+          <button (click)="deleteYear(year.id)" class="text-red-600 hover:underline">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
